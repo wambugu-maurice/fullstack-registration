@@ -5,19 +5,34 @@ const express = require("express");
 const cors = require("cors");
 const database = require("./config/db");
 const bcrypt = require("bcrypt");
+const session = require("express-session");
 
 const app = express();
-app.use(cors())
+app.use(cors({
+    origin: "http://127.0.0.1:5500",
+    credentials: true
+}));
 
 // turn the json obj to js obj
 app.use(express.json())
 app.use(express.static("public"))
+app.use(session({
+    secret: process.env.SESSION_SECRET,
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+        httpOnly: true,
+        secure: false,
+        sameSite: "lax",
+        maxAge: 1000 * 60 * 60
+    }
+}))
 
 app.post("/register",async(req,res,next)=>{
     try {
         const { name, email, password } = req.body;
 
-        if(!name.trim() || !email.trim() || !password.trim()){
+        if(!name.trim() || !email.trim() || !password){
             res.status(400).json({
                 message: "All fields are required"
             })
@@ -98,15 +113,19 @@ app.post("/login",async(req,res,next)=>{
             })
         }
 
+        req.session.userId = user.id;
+
         res.status(200).json({
-            message: "Login successful"
-        })
+            message: "Login successful!"
+        });
         
     } catch (error) {
         return next(error)
         
     }
 })
+
+
 
 app.use((err,req,res,next)=>{
     
@@ -123,6 +142,8 @@ app.use((req,res,next)=>{
         message: "ROUTE NOT FOUND"
     })
 })
+
+
 const PORT = process.env.PORT || 5000;
 app.listen(PORT,()=>{
     console.log(`Listening on port ${PORT}`)
