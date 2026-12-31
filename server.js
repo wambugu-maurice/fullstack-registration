@@ -70,7 +70,7 @@ app.get("/users",async(req,res,next)=>{
     }
 })
 
-app.get("/login",async(req,res,next)=>{
+app.post("/login",async(req,res,next)=>{
     try {
         const{ email, password} = req.body;
         if(!email.trim(),!password.trim()){
