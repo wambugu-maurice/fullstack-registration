@@ -24,8 +24,6 @@ app.post("/users",async(req,res,next)=>{
         }
 
         const hashedPassword = await bcrypt.hash(password, 12);
-
-
         const sql = `INSERT INTO users(name,email,password) Values(?,?,?)`;
 
         const[result] = await database.execute(sql,[
@@ -52,6 +50,25 @@ app.post("/users",async(req,res,next)=>{
     }
 })
 
+app.get("/users",async(req,res,next)=>{
+    try {
+        const [result] = await database.query("SELECT * FROM users");
+        const [totalRecords] = await database.query("SELECT COUNT(*) AS total FROM users")
+
+        const totalUsers = totalRecords[0]
+        const users = result.map((user)=>({
+            userName: user.name,
+            userEmail: user.email
+        }))
+
+        res.status(200).json(
+            {users,totalUsers})
+        
+    } catch (error) {
+        return next(error)
+        
+    }
+})
 
 app.use((err,req,res,next)=>{
     
@@ -61,6 +78,7 @@ app.use((err,req,res,next)=>{
         message: err.message || "Internal server error"
     })
 })
+
 
 app.use((req,res,next)=>{
     res.status(404).json({
