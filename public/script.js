@@ -14,7 +14,7 @@ userForm.addEventListener("submit",async(event)=>{
 
     try {
         // send the data to the /user endpoint
-        const response = await fetch("http://localhost:5000/users",{
+        const response = await fetch("http://localhost:5000/register",{
             method: "POST",
             headers: {
                 "Content-Type": "application/json"

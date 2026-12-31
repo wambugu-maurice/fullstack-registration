@@ -13,7 +13,7 @@ app.use(cors())
 app.use(express.json())
 app.use(express.static("public"))
 
-app.post("/users",async(req,res,next)=>{
+app.post("/register",async(req,res,next)=>{
     try {
         const { name, email, password } = req.body;
 
@@ -63,6 +63,44 @@ app.get("/users",async(req,res,next)=>{
 
         res.status(200).json(
             {users,totalUsers})
+        
+    } catch (error) {
+        return next(error)
+        
+    }
+})
+
+app.get("/login",async(req,res,next)=>{
+    try {
+        const{ email, password} = req.body;
+        if(!email.trim(),!password.trim()){
+            res.status(400).json({
+                message: "All fields are required"
+            })
+        }
+
+        const sql = 'SELECT * FROM users WHERE email = ?'
+        const [result] = await database.query(sql,[email.trim()])
+
+        if(result.length === 0){
+            res.status(401).json({
+                message: "invalid email or password"
+            })
+        }
+
+        const user = result[0]
+
+        const isPasswordValid = await bcrypt.compare(password,user.password)
+
+        if(!isPasswordValid){
+            res.status(401).json({
+                message: "Invalid email or password"
+            })
+        }
+
+        res.status(200).json({
+            message: "Login successful"
+        })
         
     } catch (error) {
         return next(error)
