@@ -42,6 +42,21 @@ function isAuthenticated(req,res,next){
     next()
 }
 
+app.get("/auth/status",async(req,res)=>{
+    if(!req.session.userId){
+        return res.status(401).json({
+            message: "Not authenticated",
+            authenticated: false
+        })
+    }
+
+    res.status(200).json({
+        authenticated: true,
+        userId: req.session.userId
+    })
+   
+})
+
 app.get("/users",isAuthenticated,async(req,res,next)=>{
     try {
         const [result] = await database.query("SELECT * FROM users");
