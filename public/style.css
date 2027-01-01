@@ -13,7 +13,7 @@ body{
 
 }
 
-#registerForm{
+#registerForm,#loginForm{
     display: flex;
     flex-direction: column;
     width: 350px;
@@ -31,4 +31,172 @@ button{
 .sub{
     background-color: #b8b4b4;
     padding: 8px;
+}
+
+*{
+    box-sizing: border-box;
+}
+
+.users-page{
+    min-height: 100vh;
+    padding: 48px 24px;
+    background:
+        radial-gradient(circle at top right, rgba(37, 99, 235, .12), transparent 36%),
+        #f4f7fb;
+    color: #172033;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.users-header,
+.users-card{
+    width: min(100%, 1050px);
+    margin-inline: auto;
+}
+
+.users-header{
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 24px;
+}
+
+.eyebrow{
+    margin: 0 0 8px;
+    color: #2563eb;
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+}
+
+.users-header h1{
+    margin: 0;
+    font-size: clamp(2.2rem, 6vw, 4rem);
+    line-height: 1;
+}
+
+.header-copy{
+    margin: 12px 0 0;
+    color: #64748b;
+}
+
+.total-card{
+    min-width: 150px;
+    padding: 18px 22px;
+    border: 1px solid #dbe4ef;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, .07);
+}
+
+.total-card span{
+    display: block;
+    margin-bottom: 6px;
+    color: #64748b;
+    font-size: .85rem;
+}
+
+.total-card strong{
+    color: #2563eb;
+    font-size: 2rem;
+}
+
+.users-card{
+    overflow: hidden;
+    border: 1px solid #dbe4ef;
+    border-radius: 18px;
+    background: #fff;
+    box-shadow: 0 18px 45px rgba(15, 23, 42, .08);
+}
+
+.card-header{
+    padding: 22px 24px;
+    border-bottom: 1px solid #e8edf4;
+}
+
+.card-header h2{
+    margin: 0;
+    font-size: 1.25rem;
+}
+
+.card-header p{
+    margin: 6px 0 0;
+    color: #64748b;
+    font-size: .9rem;
+}
+
+.status-message{
+    min-height: 20px;
+    margin: 0;
+    padding: 14px 24px;
+    color: #64748b;
+    background: #f8fafc;
+    border-bottom: 1px solid #e8edf4;
+}
+
+.table-wrapper{
+    overflow-x: auto;
+}
+
+.users-card table{
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.users-card th,
+.users-card td{
+    padding: 16px 24px;
+    text-align: left;
+    border-bottom: 1px solid #e8edf4;
+}
+
+.users-card th{
+    color: #64748b;
+    background: #f8fafc;
+    font-size: .78rem;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+}
+
+.users-card td{
+    color: #334155;
+}
+
+.users-card tbody tr{
+    transition: background-color .2s ease;
+}
+
+.users-card tbody tr:hover{
+    background: #eff6ff;
+}
+
+.users-card tbody tr:last-child td{
+    border-bottom: 0;
+}
+
+@media (max-width: 640px){
+    .users-page{
+        padding: 28px 16px;
+    }
+
+    .users-header{
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .total-card{
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .total-card span{
+        margin-bottom: 0;
+    }
+
+    .users-card th,
+    .users-card td{
+        padding: 14px 18px;
+    }
 }

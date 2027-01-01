@@ -8,6 +8,8 @@ const bcrypt = require("bcrypt");
 const session = require("express-session");
 
 const app = express();
+
+// configures the browser to accept a request from a different orgin
 app.use(cors({
     origin: "http://127.0.0.1:5500",
     credentials: true
@@ -16,6 +18,8 @@ app.use(cors({
 // turn the json obj to js obj
 app.use(express.json())
 app.use(express.static("public"))
+
+// session configuration
 app.use(session({
     secret: process.env.SESSION_SECRET,
     resave: false,
@@ -28,63 +32,72 @@ app.use(session({
     }
 }))
 
-app.post("/register",async(req,res,next)=>{
-    try {
-        const { name, email, password } = req.body;
-
-        if(!name.trim() || !email.trim() || !password){
-            res.status(400).json({
-                message: "All fields are required"
-            })
-        }
-
-        const hashedPassword = await bcrypt.hash(password, 12);
-        const sql = `INSERT INTO users(name,email,password) Values(?,?,?)`;
-
-        const[result] = await database.execute(sql,[
-            name.trim(),
-            email.trim(),
-            hashedPassword
-        ])
-
-        res.status(201).json({
-            message:"Üser registered succesfully",
-            userId: result.insertId 
+// authentication middleware
+function isAuthenticated(req,res,next){
+    if(!req.session.userId){
+        return res.status(401).json({
+            message: "Please login first"
         })
-        
-    } catch (error) {
-
-        if(error.code === "ER_DUP_ENTRY"){
-            res.status(400).json({
-                message: "Email already exits"
-            })
-            
-        }
-        return next(next)
-        
     }
-})
+    next()
+}
 
-app.get("/users",async(req,res,next)=>{
+app.get("/users",isAuthenticated,async(req,res,next)=>{
     try {
         const [result] = await database.query("SELECT * FROM users");
-        const [totalRecords] = await database.query("SELECT COUNT(*) AS total FROM users")
-
-        const totalUsers = totalRecords[0]
+        const [totalRecords] = await database.execute("SELECT COUNT(*) AS total FROM users")
+        
+        const totalUsers = totalRecords[0].total;
         const users = result.map((user)=>({
             userName: user.name,
             userEmail: user.email
         }))
-
+        
         res.status(200).json(
             {users,totalUsers})
-        
-    } catch (error) {
-        return next(error)
-        
-    }
-})
-
+            
+        } catch (error) {
+            return next(error)
+            
+        }
+    })
+    
+app.post("/register",async(req,res,next)=>{
+        try {
+            const { name, email, password } = req.body;
+    
+            if(!name.trim() || !email.trim() || !password){
+                res.status(400).json({
+                    message: "All fields are required"
+                })
+            }
+    
+            const hashedPassword = await bcrypt.hash(password, 12);
+            const sql = `INSERT INTO users(name,email,password) Values(?,?,?)`;
+    
+            const[result] = await database.execute(sql,[
+                name.trim(),
+                email.trim(),
+                hashedPassword
+            ])
+    
+            res.status(201).json({
+                message:"Üser registered succesfully",
+                userId: result.insertId 
+            })
+            
+        } catch (error) {
+    
+            if(error.code === "ER_DUP_ENTRY"){
+                res.status(400).json({
+                    message: "Email already exits"
+                })
+                
+            }
+            return next(next)
+            
+        }
+    })
 app.post("/login",async(req,res,next)=>{
     try {
         const{ email, password} = req.body;
@@ -114,6 +127,7 @@ app.post("/login",async(req,res,next)=>{
         }
 
         req.session.userId = user.id;
+        
 
         res.status(200).json({
             message: "Login successful!"

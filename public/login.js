@@ -25,8 +25,7 @@ loginForm.addEventListener("submit",async(event)=>{
             throw new Error(data.message)
         }
 
-        message.textContent = data.message;
-        loginForm.reset()
+        window.location.href = "users.html"
 
         
     } catch (error) {
