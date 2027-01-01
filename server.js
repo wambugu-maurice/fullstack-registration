@@ -101,7 +101,7 @@ app.post("/register",async(req,res,next)=>{
 app.post("/login",async(req,res,next)=>{
     try {
         const{ email, password} = req.body;
-        if(!email.trim(),!password.trim()){
+        if(!email.trim() || !password){
             res.status(400).json({
                 message: "All fields are required"
             })
@@ -134,11 +134,42 @@ app.post("/login",async(req,res,next)=>{
         });
         
     } catch (error) {
+        console.error(error.message)
         return next(error)
+        
         
     }
 })
 
+
+app.post("/logout",async(req,res,next)=>{
+    try {
+
+       if(!req.session?.userId){
+        return res.status(401).json({
+            message: "No active session"
+        })
+       }
+
+       await new Promise((resolve,reject)=>{
+        req.session.destroy((error)=>{
+            if(error){
+                return reject(error)
+            };
+            resolve()
+        });
+
+        res.clearCookie("connect.sid");
+        res.status(200).json({
+            message: "Logout successfull"
+        })
+       })
+        
+    } catch (error) {
+        return next(error)
+        
+    }
+})
 
 
 app.use((err,req,res,next)=>{

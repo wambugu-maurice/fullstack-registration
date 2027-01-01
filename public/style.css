@@ -175,6 +175,20 @@ button{
     border-bottom: 0;
 }
 
+.rightSide button{
+    background-color: #2563eb;
+    margin-bottom: 9px;
+    width: 100px;
+    padding: 10px;
+    border: none;
+    border-radius: 10px;
+    color: white;
+}
+
+.rightSide button:hover{
+    background-color: #3e62af;
+}
+
 @media (max-width: 640px){
     .users-page{
         padding: 28px 16px;
