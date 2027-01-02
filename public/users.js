@@ -1,6 +1,7 @@
 const message = document.getElementById("message");
 const totalUsers = document.getElementById("totalUsers");
 const usersTable = document.getElementById("usersTable");
+const loggedUser = document.getElementById("loggedUser")
 
 
 async function checkAuth() {
@@ -37,20 +38,26 @@ async function getUsers(){
         totalUsers.textContent = data.totalUsers;
 
         usersTable.innerHTML = ""; 
+        
 
-        data.users.forEach(user => {
+       message.textContent = "";
+
+        for (const user of data.users) {
             const tr = document.createElement("tr");
 
-            [user.userName, user.userEmail].forEach(value => {
-                const td = document.createElement("td");
-                td.textContent = value;
-                tr.appendChild(td);
-            });
+            const nameTd = document.createElement("td");
+            nameTd.textContent = user.userName;
 
-            message.textContent = ""
+            const emailTd = document.createElement("td");
+            emailTd.textContent = user.userEmail;
+
+            tr.appendChild(nameTd);
+            tr.appendChild(emailTd);
+
+            loggedUser.textContent = user.loggedUser.name
 
             usersTable.appendChild(tr);
-        });
+        }
     } catch (error) {
         return message.textContent = error.message
         

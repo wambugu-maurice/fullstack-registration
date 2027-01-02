@@ -62,12 +62,24 @@ app.get("/users",isAuthenticated,async(req,res,next)=>{
         const [result] = await database.query("SELECT * FROM users");
         const [totalRecords] = await database.execute("SELECT COUNT(*) AS total FROM users")
         
+        const loggedIn = req.session.userId
+
+        const [userInfo] = await database.execute(`SELECT * FROM users WHERE id = ${loggedIn}`)
+
+        const loggedUser = userInfo.map((user)=>({
+            name: user.name,
+            email: user.email
+        }))
+
+        
         const totalUsers = totalRecords[0].total;
         const users = result.map((user)=>({
             userName: user.name,
-            userEmail: user.email
+            userEmail: user.email,
+            loggedUser: loggedUser[0]
         }))
-        
+
+
         res.status(200).json(
             {users,totalUsers})
             
