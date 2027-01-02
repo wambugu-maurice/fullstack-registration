@@ -42,6 +42,17 @@ function isAuthenticated(req,res,next){
     next()
 }
 
+function roleAuthorization(role){
+    return(req,res,next) =>{
+        if(req.session.role !== role){
+        return res.status(403).json({
+            message: "Access denied"
+        })
+    }
+    next()
+    }
+}
+
 app.get("/auth/status",async(req,res)=>{
     if(!req.session.userId){
         return res.status(401).json({
@@ -57,31 +68,32 @@ app.get("/auth/status",async(req,res)=>{
    
 })
 
+app.get("/admin",isAuthenticated,roleAuthorization("Admin"),async(req,res)=>{
+    res.status(200).json({
+        message: "ACCESS GRANTED"
+    })
+})
+
 app.get("/users",isAuthenticated,async(req,res,next)=>{
     try {
         const [result] = await database.query("SELECT * FROM users");
         const [totalRecords] = await database.execute("SELECT COUNT(*) AS total FROM users")
         
-        const loggedIn = req.session.userId
-
-        const [userInfo] = await database.execute(`SELECT * FROM users WHERE id = ${loggedIn}`)
-
-        const loggedUser = userInfo.map((user)=>({
-            name: user.name,
-            email: user.email
-        }))
-
-        
         const totalUsers = totalRecords[0].total;
         const users = result.map((user)=>({
             userName: user.name,
             userEmail: user.email,
-            loggedUser: loggedUser[0]
+            userRole: user.role
         }))
 
+        const loggedUser = {
+            userName: req.session.name,
+            userRole: req.session.role,
+            userEmal: req.session.email
+        }
 
         res.status(200).json(
-            {users,totalUsers})
+            {users,totalUsers,loggedUser})
             
         } catch (error) {
             return next(error)
@@ -154,10 +166,13 @@ app.post("/login",async(req,res,next)=>{
         }
 
         req.session.userId = user.id;
-        
+        req.session.role = user.role;
+        req.session.email = user.email;
+        req.session.name = user.name;
+
 
         res.status(200).json({
-            message: "Login successful!"
+            message: "Login successful!",
         });
         
     } catch (error) {
